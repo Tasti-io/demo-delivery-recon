@@ -1,0 +1,251 @@
+{
+  "_comment": "Output of the v1 JavaScript reconcile() (lib/shape.js at 84a7355) for asOf 2026-10-06. The v2 port must reproduce it.",
+  "asOf": "2026-10-06",
+  "periodFrom": "2026-09-04",
+  "periodTo": "2026-10-01",
+  "group": "Harbour & Co",
+  "sites": [
+    {
+      "id": "harbour",
+      "name": "Harbour Street"
+    },
+    {
+      "id": "lonsdale",
+      "name": "Lonsdale"
+    }
+  ],
+  "agreements": {
+    "doordash": {
+      "label": "DoorDash",
+      "commission": 0.25,
+      "paysDaysAfterWeekEnd": 3,
+      "bank": "DOORDASH CANADA"
+    },
+    "ubereats": {
+      "label": "Uber Eats",
+      "commission": 0.3,
+      "paysDaysAfterWeekEnd": 4,
+      "bank": "UBER EATS CA"
+    },
+    "skip": {
+      "label": "SkipTheDishes",
+      "commission": 0.2,
+      "paysDaysAfterWeekEnd": 5,
+      "bank": "SKIPTHEDISHES"
+    }
+  },
+  "findings": {
+    "refundedCommission": {
+      "items": [
+        {
+          "channel": "ubereats",
+          "channelLabel": "Uber Eats",
+          "site": "Harbour Street",
+          "orderId": "UB-700511",
+          "date": "2026-09-05",
+          "refundedCents": 4862,
+          "commissionKeptCents": 1389,
+          "note": "missing items"
+        },
+        {
+          "channel": "doordash",
+          "channelLabel": "DoorDash",
+          "site": "Harbour Street",
+          "orderId": "DO-701575",
+          "date": "2026-09-08",
+          "refundedCents": 2037,
+          "commissionKeptCents": 485,
+          "note": "cold on arrival"
+        },
+        {
+          "channel": "ubereats",
+          "channelLabel": "Uber Eats",
+          "site": "Harbour Street",
+          "orderId": "UB-701981",
+          "date": "2026-09-09",
+          "refundedCents": 5686,
+          "commissionKeptCents": 1625,
+          "note": "order never arrived"
+        },
+        {
+          "channel": "doordash",
+          "channelLabel": "DoorDash",
+          "site": "Harbour Street",
+          "orderId": "DO-702604",
+          "date": "2026-09-11",
+          "refundedCents": 5460,
+          "commissionKeptCents": 1300,
+          "note": "cold on arrival"
+        },
+        {
+          "channel": "doordash",
+          "channelLabel": "DoorDash",
+          "site": "Harbour Street",
+          "orderId": "DO-704088",
+          "date": "2026-09-15",
+          "refundedCents": 6358,
+          "commissionKeptCents": 1514,
+          "note": "wrong order delivered"
+        },
+        {
+          "channel": "ubereats",
+          "channelLabel": "Uber Eats",
+          "site": "Harbour Street",
+          "orderId": "UB-705803",
+          "date": "2026-09-20",
+          "refundedCents": 6783,
+          "commissionKeptCents": 1938,
+          "note": "wrong order delivered"
+        },
+        {
+          "channel": "skip",
+          "channelLabel": "SkipTheDishes",
+          "site": "Harbour Street",
+          "orderId": "SK-706209",
+          "date": "2026-09-21",
+          "refundedCents": 5954,
+          "commissionKeptCents": 1134,
+          "note": "missing items"
+        }
+      ],
+      "totalCents": 9385
+    },
+    "missingPayouts": {
+      "items": [
+        {
+          "channel": "skip",
+          "channelLabel": "SkipTheDishes",
+          "site": "Lonsdale",
+          "payoutId": "SKP-LON-20260917",
+          "periodFrom": "2026-09-11",
+          "periodTo": "2026-09-17",
+          "paidOn": "2026-09-22",
+          "statedCents": 117465,
+          "overdueDays": 10
+        }
+      ],
+      "totalCents": 117465
+    },
+    "shortDeposits": {
+      "items": [
+        {
+          "channel": "ubereats",
+          "channelLabel": "Uber Eats",
+          "site": "Harbour Street",
+          "payoutId": "UBP-HAR-20260924",
+          "periodFrom": "2026-09-18",
+          "periodTo": "2026-09-24",
+          "paidOn": "2026-09-28",
+          "statedCents": 218843,
+          "depositId": "BNK-88113",
+          "depositDate": "2026-09-30",
+          "depositedCents": 215103,
+          "differenceCents": -3740
+        }
+      ],
+      "totalCents": 3740
+    }
+  },
+  "aside": [
+    {
+      "kind": "app-only",
+      "channel": "doordash",
+      "ref": "DO-700021",
+      "amountCents": 4055,
+      "text": "DoorDash order DO-700021 on Sep 4 (Harbour Street) is on the statement but was never rung up at the POS"
+    },
+    {
+      "kind": "app-only",
+      "channel": "ubereats",
+      "ref": "UB-700854",
+      "amountCents": 3500,
+      "text": "Uber Eats order UB-700854 on Sep 6 (Harbour Street) is on the statement but was never rung up at the POS"
+    },
+    {
+      "kind": "pos-only",
+      "channel": "skip",
+      "ref": "T49990",
+      "amountCents": 4250,
+      "text": "POS ticket T49990 on Sep 22 (Harbour Street) names SkipTheDishes order SK-999901, which is on no statement"
+    },
+    {
+      "kind": "statement-does-not-add-up",
+      "channel": "doordash",
+      "ref": "DOP-LON-20260910",
+      "amountCents": 1200,
+      "text": "DoorDash statement DOP-LON-20260910 states $3,084.32, but its own orders net to $3,072.32"
+    },
+    {
+      "kind": "in-transit",
+      "channel": "ubereats",
+      "ref": "UBP-HAR-20261001",
+      "amountCents": 175408,
+      "text": "Uber Eats payout UBP-HAR-20261001 (Harbour Street) was issued Oct 5 and is still inside the normal 4 day lag"
+    },
+    {
+      "kind": "in-transit",
+      "channel": "skip",
+      "ref": "SKP-HAR-20261001",
+      "amountCents": 106088,
+      "text": "SkipTheDishes payout SKP-HAR-20261001 (Harbour Street) was issued Oct 6 and is still inside the normal 4 day lag"
+    },
+    {
+      "kind": "in-transit",
+      "channel": "skip",
+      "ref": "SKP-LON-20261001",
+      "amountCents": 117593,
+      "text": "SkipTheDishes payout SKP-LON-20261001 (Lonsdale) was issued Oct 6 and is still inside the normal 4 day lag"
+    }
+  ],
+  "channels": [
+    {
+      "channel": "doordash",
+      "label": "DoorDash",
+      "commissionRate": 0.25,
+      "orders": 708,
+      "subtotalCents": 2950580,
+      "commissionCents": 736481,
+      "refundsCents": 21192,
+      "statedCents": 2341733,
+      "depositedCents": 2341733,
+      "inTransitCents": 0,
+      "payouts": 8
+    },
+    {
+      "channel": "ubereats",
+      "label": "Uber Eats",
+      "commissionRate": 0.3,
+      "orders": 505,
+      "subtotalCents": 2129655,
+      "commissionCents": 637794,
+      "refundsCents": 23040,
+      "statedCents": 1575364,
+      "depositedCents": 1396216,
+      "inTransitCents": 175408,
+      "payouts": 8
+    },
+    {
+      "channel": "skip",
+      "label": "SkipTheDishes",
+      "commissionRate": 0.2,
+      "orders": 227,
+      "subtotalCents": 922340,
+      "commissionCents": 184468,
+      "refundsCents": 7334,
+      "statedCents": 776686,
+      "depositedCents": 435540,
+      "inTransitCents": 223681,
+      "payouts": 8
+    }
+  ],
+  "totals": {
+    "orders": 1440,
+    "subtotalCents": 6002575,
+    "statedCents": 4693783,
+    "depositedCents": 4173489,
+    "inTransitCents": 399089,
+    "payouts": 24,
+    "deposits": 20,
+    "toLookAtCents": 130590
+  }
+}

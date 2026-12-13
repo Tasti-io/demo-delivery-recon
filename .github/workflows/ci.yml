@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Typecheck, lint, test, build, e2e, data drift
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # The vendored Harbour & Co data (src/harbour) and tokens (src/ui/tokens.css) must be
+      # byte-identical to harbour-data. The ref is v2 until Tasti-io/harbour-data#1 merges,
+      # then it flips to main.
+      - name: Check out harbour-data
+        uses: actions/checkout@v4
+        with:
+          repository: Tasti-io/harbour-data
+          ref: v2
+          path: harbour-data-src
+      - name: Harbour data drift check
+        run: node harbour-data-src/sync.mjs . --check
+
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+      - name: Install Playwright (Chromium)
+        run: npx playwright install --with-deps chromium
+
+      # Against the built app, desktop 1440 and phone 375.
+      - name: End-to-end smoke
+        run: npx playwright test
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
