@@ -44,6 +44,8 @@ jobs:
       - run: npm test
       - run: npm run build
 
+      - name: Drop the runner's Microsoft apt source (it returns 403 and breaks apt-get)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
       - name: Install Playwright (Chromium)
         run: npx playwright install --with-deps chromium
 
