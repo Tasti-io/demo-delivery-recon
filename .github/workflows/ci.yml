@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Typecheck, lint, test, build, e2e, data drift
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # The vendored Harbour & Co data (src/harbour) and tokens (src/ui/tokens.css) must be
+      # byte-identical to harbour-data. The ref is v2 until Tasti-io/harbour-data#1 merges,
+      - name: Check out harbour-data
+        uses: actions/checkout@v4
+        with:
+          repository: Tasti-io/harbour-data
+          ref: main
+          path: harbour-data-src
+      - name: Harbour data drift check
+        run: node harbour-data-src/sync.mjs . --check
+
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+      - name: Drop the runner's Microsoft apt source (it returns 403 and breaks apt-get)
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
+      - name: Install Playwright (Chromium)
+        run: npx playwright install --with-deps chromium
+
+      # Against the built app, desktop 1440 and phone 375.
+      - name: End-to-end smoke
+        run: npx playwright test
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7

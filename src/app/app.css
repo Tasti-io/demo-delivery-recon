@@ -1,0 +1,370 @@
+/* This demo's own motion and shapes. Transform and opacity only; reduced motion respected. */
+
+/* ---------- The three-way match ---------- */
+
+.match-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+@media (min-width: 1024px) {
+  .match-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(130px, 0.62fr) minmax(0, 1fr) minmax(130px, 0.62fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+.source {
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.35s;
+}
+.source[data-busy="true"] {
+  transform: translateY(-3px);
+  box-shadow:
+    0 0 0 1.5px var(--accent),
+    0 22px 44px -26px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.source[data-busy="true"] .source-icon {
+  animation: icon-pulse 1s ease-in-out infinite;
+}
+@keyframes icon-pulse {
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+/* A join: a track with a fill that grows when the join is done, dots that flow while it
+   runs, and a node that turns into a tick. Horizontal on desktop, vertical on phones. */
+.join {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  grid-template-areas: "track label" "track result";
+  align-content: center;
+  column-gap: 14px;
+  row-gap: 2px;
+  padding: 6px 0 6px 13px;
+  min-height: 72px;
+}
+.join-label {
+  grid-area: label;
+  align-self: end;
+}
+.join-result {
+  grid-area: result;
+  align-self: start;
+}
+.join-track {
+  grid-area: track;
+  justify-self: center;
+  position: relative;
+  width: 2px;
+  height: 100%;
+  min-height: 60px;
+  background: var(--line);
+  border-radius: 2px;
+  overflow: visible;
+}
+.join-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  border-radius: 2px;
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.join[data-done="true"] .join-fill {
+  transform: scaleY(1);
+}
+.join-flow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.join-flow i {
+  position: absolute;
+  inset: 0;
+  animation: flow-y 0.9s linear infinite;
+}
+.join-flow i:nth-child(2) {
+  animation-delay: 0.3s;
+}
+.join-flow i:nth-child(3) {
+  animation-delay: 0.6s;
+}
+.join-flow i::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+@keyframes flow-y {
+  from {
+    transform: translateY(-50%);
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(50%);
+    opacity: 0;
+  }
+}
+.join-node {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--accent-ink);
+  transition:
+    background-color 0.3s,
+    box-shadow 0.3s,
+    transform 0.3s cubic-bezier(0.2, 0.9, 0.25, 1.3);
+}
+.join[data-done="true"] .join-node {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+  transform: scale(1.06);
+}
+.join[data-active="true"] .join-node {
+  box-shadow: 0 0 0 1.5px var(--accent);
+}
+@media (min-width: 1024px) {
+  .join {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "label" "track" "result";
+    row-gap: 12px;
+    padding: 0 8px;
+    min-height: 0;
+    text-align: center;
+  }
+  .join-track {
+    justify-self: stretch;
+    width: 100%;
+    height: 2px;
+    min-height: 0;
+  }
+  .join-fill {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  .join[data-done="true"] .join-fill {
+    transform: scaleX(1);
+  }
+  .join-flow i {
+    animation-name: flow-x;
+  }
+}
+@keyframes flow-x {
+  from {
+    transform: translateX(-50%);
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(50%);
+    opacity: 0;
+  }
+}
+
+/* ---------- Charts: one palette for landed, in transit, short, missing ---------- */
+
+.seg-landed {
+  fill: var(--accent);
+}
+.seg-transit {
+  fill: color-mix(in srgb, var(--muted) 38%, transparent);
+}
+.seg-short {
+  fill: var(--warn);
+}
+.seg-missing {
+  fill: var(--crit);
+}
+.split-track {
+  fill: var(--surface-2);
+}
+.chart-grid {
+  stroke: var(--line);
+  stroke-dasharray: 2 4;
+}
+.chart-axis {
+  stroke: var(--line);
+}
+.chart-value {
+  fill: var(--fg);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.chart-label {
+  fill: var(--muted);
+  font-size: 12px;
+  font-family: var(--font-sans);
+}
+.chart-flag {
+  fill: var(--crit);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.chart-bar {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: bar-rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+.chart-col text {
+  animation: fade-up 480ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--d, 0ms) + 250ms);
+}
+@keyframes bar-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+.split-bar rect:not(.split-track) {
+  transform-box: view-box;
+  transform-origin: left center;
+  animation: bar-grow-x 800ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes bar-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ---------- Exceptions ---------- */
+
+.filter-chip {
+  background: var(--chip);
+  color: var(--chip-fg);
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
+}
+.filter-chip:hover {
+  box-shadow: 0 0 0 1px var(--line);
+}
+.filter-chip[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--bg);
+}
+.exception-row[data-selected="true"] {
+  background: var(--accent-soft);
+}
+.exception-row[data-selected="true"]:hover {
+  background: var(--accent-soft);
+}
+
+/* ---------- A row's journey ---------- */
+
+.timeline {
+  position: relative;
+}
+.timeline-step {
+  position: relative;
+  display: flex;
+  gap: 14px;
+}
+.timeline-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 34px;
+  bottom: 2px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.timeline-step[data-state="matched"]:not(:last-child)::before {
+  background: color-mix(in srgb, var(--accent) 55%, var(--line));
+}
+.timeline-node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--muted);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.timeline-step[data-state="matched"] .timeline-node {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.timeline-step[data-state="problem"] .timeline-node {
+  background: var(--surface);
+  color: var(--crit);
+  box-shadow: 0 0 0 1.5px var(--crit);
+}
+.timeline-step[data-state="problem"] .step-title {
+  color: var(--crit);
+}
+.timeline-step[data-state="pending"] .timeline-node {
+  background: var(--surface);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--muted) 60%, transparent);
+}
+.timeline-step[data-state="absent"] .timeline-node {
+  background: repeating-linear-gradient(135deg, var(--surface-2) 0 4px, var(--surface) 4px 8px);
+}
+.timeline-step[data-state="absent"] .step-title {
+  color: var(--warn);
+}
+
+/* ---------- The pipeline in "How it works" ---------- */
+
+.pipe-step {
+  position: relative;
+}
+@media (min-width: 1024px) {
+  .pipe-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 19px;
+    left: calc(100% - 6px);
+    width: calc(var(--gap, 16px) + 12px);
+    height: 1px;
+    background: linear-gradient(90deg, var(--line), var(--accent), var(--line));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .join-flow,
+  .source[data-busy="true"] .source-icon {
+    animation: none;
+    display: none;
+  }
+  .chart-bar,
+  .chart-col text,
+  .split-bar rect {
+    animation: none;
+  }
+  .source {
+    transition: none;
+  }
+}
