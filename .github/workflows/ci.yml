@@ -30,12 +30,11 @@ jobs:
 
       # The vendored Harbour & Co data (src/harbour) and tokens (src/ui/tokens.css) must be
       # byte-identical to harbour-data. The ref is v2 until Tasti-io/harbour-data#1 merges,
-      # then it flips to main.
       - name: Check out harbour-data
         uses: actions/checkout@v4
         with:
           repository: Tasti-io/harbour-data
-          ref: v2
+          ref: main
           path: harbour-data-src
       - name: Harbour data drift check
         run: node harbour-data-src/sync.mjs . --check
